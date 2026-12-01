@@ -553,3 +553,14 @@ def test_ordinary_runner_requires_arm64_cohort(build_repo, arch, required, polic
     # The mocked CustomOp test fails; ordinary ctest/model runners pass. This
     # checks both activation and failure propagation, including missing fixtures.
     assert result.returncode == int(executes), result.stdout + result.stderr
+
+
+def test_native_archive_packages_windows_metadata_without_generating_contexts(build_repo):
+    result = run_build(build_repo, "normal")
+    assert result.returncode == 0, result.stderr
+    result = run_build(build_repo, "normal", task_mode="archive")
+    assert result.returncode == 0, result.stderr
+    call = (build_repo / "custom-op-prepare.txt").read_text()
+    assert "--profile windows" in call
+    assert "custom_op_windows_targets.json" in call
+    assert "--host-build" not in call
